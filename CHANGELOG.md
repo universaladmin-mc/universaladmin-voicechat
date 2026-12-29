@@ -27,8 +27,8 @@ see [its changelog](https://github.com/universaladmin-mc/UniversalAdmin/blob/mai
 
 - The status line of vanished staff covered the notice that nobody hears
   them within a second.
-- A staff group name with more than 24 characters, or an empty one, made
-  `/admin voicegroup` fail. It is shortened, or `Staff`.
+- An empty staff group name, or one Simple Voice Chat does not accept, made
+  `/admin voicegroup` fail. It is corrected now, or `Staff`.
 - The staff voice group stayed behind when the extension was disabled, with
   members who could no longer leave it with `/admin voicegroup`.
 - `/admin voicegroup` says that the voice chat is not running instead of
