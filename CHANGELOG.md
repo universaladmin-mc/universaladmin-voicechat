@@ -18,6 +18,9 @@ see [its changelog](https://github.com/universaladmin-mc/UniversalAdmin/blob/mai
 
 ### Changed
 
+- UniversalAdmin 2.0 and newer installs this version on its own over 1.x if
+  `update.auto-download` is on. Older ones only announce it: run
+  `/admin update` once.
 - **Voice Chat** on the profile is in the row with mute and kick
   (UniversalAdmin 1.8 or newer).
 - A new name for the staff voice group counts as soon as the group is empty,
