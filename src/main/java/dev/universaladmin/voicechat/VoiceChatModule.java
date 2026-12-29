@@ -26,6 +26,8 @@ import dev.universaladmin.voice.VoiceChat;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -75,8 +77,8 @@ final class VoiceChatModule implements Module {
         context.registerSetting(SettingDefinition.builder(NOTICES, SettingTypes.BOOLEAN, true)
                 .description("Tell muted and vanished players in the action bar that nobody hears them.")
                 .build());
-        context.registerSetting(SettingDefinition.builder(STAFF_GROUP_NAME, SettingTypes.STRING, "Staff")
-                .description("Name of the staff voice group - used when the group is created.")
+        context.registerSetting(SettingDefinition.builder(STAFF_GROUP_NAME, SettingTypes.STRING, StaffVoiceGroup.DEFAULT_NAME)
+                .description("Name of the staff voice group, up to 24 characters - a new one counts once the group is empty.")
                 .build());
         context.registerPermission(new PermissionDefinition(STAFF_GROUP_PERMISSION,
                 "Join and leave the staff voice group", PermissionDefault.OP));
@@ -84,6 +86,8 @@ final class VoiceChatModule implements Module {
                 "See a player's voice chat status and take them out of a voice group", PermissionDefault.OP));
 
         StaffVoiceGroup staffGroup = new StaffVoiceGroup(bridge, () -> settings.get(STAFF_GROUP_NAME));
+        context.resources().closeable(() -> staffGroup.close(
+                Bukkit.getOnlinePlayers().stream().map(Player::getUniqueId).toList()));
         String module = ID.key().name();
         context.registerAction(ActionDefinition.builder(new VoiceChatActions.ToggleStaffGroup(bridge, staffGroup, platform.scheduler()))
                 .permission(STAFF_GROUP_PERMISSION)
@@ -107,7 +111,7 @@ final class VoiceChatModule implements Module {
             return;
         }
         VoiceGate gate = new VoiceGate(status.get(), () -> settings.get(SILENCE_VANISHED));
-        VoiceNotices notices = new VoiceNotices(platform.messages(), platform.scheduler());
+        VoiceNotices notices = new VoiceNotices(new PlayerScreen(platform), platform.scheduler());
         bridge.onMicrophone(event -> {
             VoicechatConnection sender = event.getSenderConnection();
             if (sender == null) {

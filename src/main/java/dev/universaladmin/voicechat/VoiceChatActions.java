@@ -39,6 +39,9 @@ final class VoiceChatActions {
         @Override
         public CompletableFuture<ActionResult<Boolean>> execute(ActionContext context, PlayerRef player) {
             return scheduler.supplyOnMainThread(() -> {
+                if (bridge.api().isEmpty()) {
+                    return ActionResult.failure(ActionResult.FailureReason.VALIDATION, MessageKey.of("voicechat.error.not-running"));
+                }
                 Optional<VoicechatConnection> connection = bridge.connection(player.id()).filter(VoicechatConnection::isConnected);
                 if (connection.isEmpty()) {
                     return ActionResult.failure(ActionResult.FailureReason.VALIDATION,
@@ -48,12 +51,9 @@ final class VoiceChatActions {
                     connection.get().setGroup(null);
                     return ActionResult.success(false, MessageKey.of("voicechat.result.left-staff-group"));
                 }
-                Optional<Group> group = staffGroup.group();
-                if (group.isEmpty()) {
-                    return ActionResult.failure(ActionResult.FailureReason.VALIDATION, MessageKey.of("voicechat.error.not-running"));
-                }
-                connection.get().setGroup(group.get());
-                return ActionResult.success(true, MessageKey.of("voicechat.result.joined-staff-group"), group.get().getName());
+                Group group = staffGroup.group().orElseThrow();
+                connection.get().setGroup(group);
+                return ActionResult.success(true, MessageKey.of("voicechat.result.joined-staff-group"), group.getName());
             });
         }
     }

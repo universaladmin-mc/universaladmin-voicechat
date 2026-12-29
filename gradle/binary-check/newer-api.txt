@@ -1,0 +1,16 @@
+# What the extension uses only after checking (or catching) that the running
+# UniversalAdmin has it - see BinCheck.java. Everything else must exist in the
+# oldest supported version.
+
+# API 1.5 (UniversalAdmin 1.6), VoiceChatPlugin catches its absence
+dev/universaladmin/extension/ExtensionManager.updatesFrom
+
+# API 1.7 (UniversalAdmin 1.8), PlayerScreen#actionBar
+dev/universaladmin/core/UniversalAdmin.statusToggles
+dev/universaladmin/gui/StatusToggleRegistry
+
+# API 1.7 (UniversalAdmin 1.8), VoiceProfileEntry#group - older ones never call it
+dev/universaladmin/gui/PlayerMenuGroup
+
+# API 1.9 (UniversalAdmin 1.10), PlayerScreen#text
+dev/universaladmin/localization/MessageService.get

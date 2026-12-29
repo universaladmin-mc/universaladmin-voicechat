@@ -8,6 +8,7 @@ import dev.universaladmin.gui.GuiActions;
 import dev.universaladmin.gui.GuiClickContext;
 import dev.universaladmin.gui.GuiItem;
 import dev.universaladmin.gui.PlayerMenuEntry;
+import dev.universaladmin.gui.PlayerMenuGroup;
 import dev.universaladmin.localization.ComponentMessages;
 import dev.universaladmin.localization.MessageKey;
 import dev.universaladmin.permission.PermissionNode;
@@ -41,6 +42,12 @@ final class VoiceProfileEntry implements PlayerMenuEntry {
     @Override
     public int order() {
         return 40;
+    }
+
+    /** In the red row with mute and kick - it takes them out of a group (only asked by UniversalAdmin 1.8 and newer). */
+    @Override
+    public PlayerMenuGroup group() {
+        return PlayerMenuGroup.MODERATE;
     }
 
     @Override

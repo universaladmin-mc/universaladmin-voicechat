@@ -7,6 +7,7 @@ import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
+import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
 import dev.universaladmin.voice.VoiceChat;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,7 @@ final class VoiceChatBridge implements VoicechatPlugin, VoiceChat {
 
     static final String PLUGIN_ID = "universaladmin";
 
+    private volatile boolean initialized;
     private volatile VoicechatServerApi api;
     private volatile Consumer<MicrophonePacketEvent> microphone = event -> { };
 
@@ -35,6 +37,7 @@ final class VoiceChatBridge implements VoicechatPlugin, VoiceChat {
 
     @Override
     public void initialize(VoicechatApi api) {
+        initialized = true;
         if (api instanceof VoicechatServerApi server) {
             this.api = server;
         }
@@ -43,7 +46,13 @@ final class VoiceChatBridge implements VoicechatPlugin, VoiceChat {
     @Override
     public void registerEvents(EventRegistration registration) {
         registration.registerEvent(VoicechatServerStartedEvent.class, event -> api = event.getVoicechat());
+        registration.registerEvent(VoicechatServerStoppedEvent.class, event -> api = null);
         registration.registerEvent(MicrophonePacketEvent.class, event -> microphone.accept(event));
+    }
+
+    /** Whether Simple Voice Chat knows this plugin - never, if it was registered after the server's start. */
+    boolean initialized() {
+        return initialized;
     }
 
     /** Replaces the microphone handler - a no-op one while the module is disabled. */
