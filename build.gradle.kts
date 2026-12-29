@@ -45,6 +45,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(universalAdmin)
     testImplementation("io.papermc.paper:paper-api:${property("paperApiVersion")}")
+    testImplementation("de.maxhenkel.voicechat:voicechat-api:${property("voicechatApiVersion")}")
     testImplementation("de.maxhenkel.voicechat:voicechat-api:2.5.0")
 }
 

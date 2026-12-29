@@ -17,6 +17,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class VoiceChatPlugin extends JavaPlugin {
 
     private static final String REQUIRED_API = "1.4";
+    /** Simple Voice Chat calls its plugins one tick after it is enabled itself - with some room for others. */
+    private static final long INITIALIZED_AFTER_TICKS = 100;
 
     @Override
     public void onEnable() {
@@ -26,14 +28,16 @@ public final class VoiceChatPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (compare(runningApiVersion(), REQUIRED_API) < 0) {
-            getLogger().severe("UniversalAdminVoiceChat needs UniversalAdmin 1.5 or newer - please update it.");
+        if (!ApiVersion.atLeast(REQUIRED_API)) {
+            getLogger().severe("UniversalAdminVoiceChat needs UniversalAdmin 1.5 or newer - please update it (/admin update), "
+                    + "then restart the server.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
         BukkitVoicechatService voicechat = getServer().getServicesManager().load(BukkitVoicechatService.class);
         if (voicechat == null) {
-            getLogger().severe("Simple Voice Chat is not running - UniversalAdminVoiceChat needs it and disables itself.");
+            getLogger().severe("Simple Voice Chat is not running - UniversalAdminVoiceChat needs it and disables itself. "
+                    + "Look for an error of the plugin 'voicechat' further up.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -43,6 +47,12 @@ public final class VoiceChatPlugin extends JavaPlugin {
         VoiceChatBridge bridge = new VoiceChatBridge();
         voicechat.registerPlugin(bridge);
         universalAdmin.get().extensions().register(this, new VoiceChatModule(universalAdmin.get(), bridge));
+        getServer().getScheduler().runTaskLater(this, () -> {
+            if (!bridge.initialized()) {
+                getLogger().warning("Simple Voice Chat did not take this extension in - mutes and vanish do not reach the voice "
+                        + "chat. It only looks for extensions while the server starts: please restart the server.");
+            }
+        }, INITIALIZED_AFTER_TICKS);
 
         // UniversalAdmin 1.6+ checks this extension's own releases too; older ones lack the method.
         try {
@@ -50,31 +60,5 @@ public final class VoiceChatPlugin extends JavaPlugin {
         } catch (NoSuchMethodError olderUniversalAdmin) {
             // Updates come by hand, as before.
         }
-    }
-
-    /**
-     * The API version of the UniversalAdmin that runs - read at runtime, as
-     * the compiler copies the constant's value into this class otherwise.
-     */
-    private static String runningApiVersion() {
-        try {
-            return (String) UniversalAdminProvider.class.getField("API_VERSION").get(null);
-        } catch (ReflectiveOperationException e) {
-            return "0";
-        }
-    }
-
-    /** Compares "major.minor" version strings numerically. */
-    static int compare(String version, String required) {
-        String[] have = version.split("\\.");
-        String[] need = required.split("\\.");
-        for (int i = 0; i < Math.max(have.length, need.length); i++) {
-            int a = i < have.length ? Integer.parseInt(have[i]) : 0;
-            int b = i < need.length ? Integer.parseInt(need[i]) : 0;
-            if (a != b) {
-                return Integer.compare(a, b);
-            }
-        }
-        return 0;
     }
 }

@@ -25,3 +25,24 @@ voicechat:
       group: "<gray>Gruppe: <white>{0}"
       no-group: "<gray>Keine Gruppe"
       click-remove: "<yellow>Klick: aus der Gruppe nehmen"
+audit:
+  entry:
+    voicechat:
+      staff-group:
+        title: "Team-Sprachgruppe"
+        text: "{0} hat die Team-Sprachgruppe betreten oder verlassen"
+      remove-from-group:
+        title: "Aus einer Sprachgruppe genommen"
+        text: "{0} hat {1} aus der Sprachgruppe genommen"
+settings:
+  entry:
+    voicechat:
+      silence-vanished:
+        name: "Team im Vanish stummschalten"
+        description: "Wer im Vanish ist, wird im Voice-Chat nicht gehört - außer in der Team-Sprachgruppe."
+      notices:
+        name: "Hinweis, wenn dich niemand hört"
+        description: "Sagt stummgeschalteten und unsichtbaren Spielern in der Actionbar, dass sie beim Sprechen niemand hört."
+      staff-group-name:
+        name: "Name der Team-Sprachgruppe"
+        description: "Höchstens 24 Zeichen. Ein neuer Name gilt, sobald die Gruppe leer ist."

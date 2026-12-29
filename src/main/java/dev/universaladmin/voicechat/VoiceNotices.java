@@ -3,7 +3,6 @@ package dev.universaladmin.voicechat;
 import dev.universaladmin.core.time.DurationParser;
 import dev.universaladmin.localization.ComponentMessages;
 import dev.universaladmin.localization.MessageKey;
-import dev.universaladmin.localization.MessageService;
 import dev.universaladmin.scheduler.TaskScheduler;
 import java.time.Duration;
 import java.util.Map;
@@ -11,8 +10,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 /**
  * Tells a player why nobody hears them - in the action bar, at most once
@@ -22,18 +19,32 @@ import org.bukkit.entity.Player;
 final class VoiceNotices {
 
     static final Duration INTERVAL = Duration.ofSeconds(4);
+    /** How long the notice stays readable - the client fades an action bar out after about three seconds. */
+    static final Duration READABLE = Duration.ofSeconds(3);
 
-    private final MessageService messages;
+    /** What a notice needs from the server - always called on the main thread. */
+    interface Screen {
+
+        boolean online(UUID playerId);
+
+        /** A text in the player's language. */
+        String text(UUID playerId, MessageKey key, Object... args);
+
+        /** Shows {@code notice} and keeps other lines out of the action bar for {@link #READABLE}. */
+        void actionBar(UUID playerId, Component notice);
+    }
+
+    private final Screen screen;
     private final TaskScheduler scheduler;
     private final LongSupplier clock;
     private final Map<UUID, Long> lastShown = new ConcurrentHashMap<>();
 
-    VoiceNotices(MessageService messages, TaskScheduler scheduler) {
-        this(messages, scheduler, System::nanoTime);
+    VoiceNotices(Screen screen, TaskScheduler scheduler) {
+        this(screen, scheduler, System::nanoTime);
     }
 
-    VoiceNotices(MessageService messages, TaskScheduler scheduler, LongSupplier clock) {
-        this.messages = messages;
+    VoiceNotices(Screen screen, TaskScheduler scheduler, LongSupplier clock) {
+        this.screen = screen;
         this.scheduler = scheduler;
         this.clock = clock;
     }
@@ -43,11 +54,12 @@ final class VoiceNotices {
         if (!due(playerId)) {
             return;
         }
-        Component notice = ComponentMessages.render(text(block));
         scheduler.runOnMainThread(() -> {
-            Player player = Bukkit.getPlayer(playerId);
-            if (player != null) {
-                player.sendActionBar(notice);
+            if (screen.online(playerId)) {
+                screen.actionBar(playerId, ComponentMessages.render(text(playerId, block)));
+            } else {
+                // The last packets may arrive after the player left - and after forget().
+                forget(playerId);
             }
         });
     }
@@ -71,13 +83,14 @@ final class VoiceNotices {
         lastShown.remove(playerId);
     }
 
-    private String text(VoiceGate.Block block) {
+    private String text(UUID playerId, VoiceGate.Block block) {
         if (block.reason() == VoiceGate.Reason.VANISHED) {
-            return messages.get(MessageKey.of("voicechat.notice.vanished"));
+            return screen.text(playerId, MessageKey.of("voicechat.notice.vanished"));
         }
         String reason = block.mute().reason() == null || block.mute().reason().isBlank() ? "-" : block.mute().reason();
         return block.mute().permanent()
-                ? messages.get(MessageKey.of("voicechat.notice.muted-permanent"), reason)
-                : messages.get(MessageKey.of("voicechat.notice.muted-temp"), reason, DurationParser.formatRemaining(block.mute().expiresAt()));
+                ? screen.text(playerId, MessageKey.of("voicechat.notice.muted-permanent"), reason)
+                : screen.text(playerId, MessageKey.of("voicechat.notice.muted-temp"), reason,
+                        DurationParser.formatRemaining(block.mute().expiresAt()));
     }
 }

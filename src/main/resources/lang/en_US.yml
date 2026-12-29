@@ -25,3 +25,24 @@ voicechat:
       group: "<gray>Group: <white>{0}"
       no-group: "<gray>No group"
       click-remove: "<yellow>Click: take them out of the group"
+audit:
+  entry:
+    voicechat:
+      staff-group:
+        title: "Staff voice group"
+        text: "{0} joined or left the staff voice group"
+      remove-from-group:
+        title: "Taken out of a voice group"
+        text: "{0} took {1} out of their voice group"
+settings:
+  entry:
+    voicechat:
+      silence-vanished:
+        name: "Silence vanished staff"
+        description: "Vanished staff cannot be heard in the voice chat, except in the staff voice group."
+      notices:
+        name: "Notice when nobody hears you"
+        description: "Tells muted and vanished players who talk in the action bar that nobody hears them."
+      staff-group-name:
+        name: "Name of the staff voice group"
+        description: "Up to 24 characters. A new name counts once the group is empty."
