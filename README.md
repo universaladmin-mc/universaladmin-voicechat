@@ -6,21 +6,94 @@
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Modrinth](https://img.shields.io/badge/Modrinth-universaladmin--voicechat-00AF5C)](https://modrinth.com/plugin/universaladmin-voicechat)
 
-[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) for
-UniversalAdmin: mute in the chat, in the voice chat or both, silent vanish,
-voice status on the profile and a staff voice group.
+UniversalAdmin's mutes and vanish count in
+[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat), too: mute
+players in the chat, the voice chat or both, keep vanished staff silent, and
+give your staff a voice group of their own.
 
-An official extension for [UniversalAdmin](https://github.com/universaladmin-mc/UniversalAdmin),
-the free all-in-one admin plugin for Paper. Needs Paper 1.21.7 and
-UniversalAdmin 1.5 or newer, and Simple Voice Chat.
+An official extension for
+[UniversalAdmin](https://github.com/universaladmin-mc/UniversalAdmin), the free
+all-in-one admin plugin for Paper.
 
-- **Documentation:** [https://universaladmin-mc.github.io/UniversalAdmin/extensions/voicechat/](https://universaladmin-mc.github.io/UniversalAdmin/extensions/voicechat/)
-- **Download:** [Modrinth](https://modrinth.com/plugin/universaladmin-voicechat) or the
-  [releases](https://github.com/universaladmin-mc/universaladmin-voicechat/releases) - put the
-  jar next to UniversalAdmin and Simple Voice Chat in `plugins/` and restart
-  the server: Simple Voice Chat only takes extensions in while it starts. The
-  update check of UniversalAdmin 1.6 and newer covers this extension too.
-- **Bugs and ideas:** [UniversalAdmin's issues](https://github.com/universaladmin-mc/UniversalAdmin/issues)
+## What it does
+
+- **Three kinds of mute:** `/mute` silences a player everywhere, `/chatmute`
+  only in the chat, `/voicemute` only in the voice chat. The punish menu and the
+  punishment templates know all three, and a muted player is told why nobody
+  hears them.
+- **Silent vanish:** nobody hears vanished staff, whose voice would give them
+  away.
+- **Staff voice group:** `/admin voicegroup` joins a hidden group. Its members
+  hear only each other, and nobody else hears them.
+- **Voice status on the profile:** whether a player has the mod, is connected,
+  and which group they are in. A click takes them out of it.
+
+## Requirements
+
+| | Supported versions |
+|---|---|
+| Paper | 1.21.7 - 1.21.11, 26.1.1 - 26.4.1 |
+| Java | the one your Paper version needs (21 or newer) |
+| UniversalAdmin | 1.5 or newer |
+| Simple Voice Chat | 2.5 or newer, the plugin for Paper |
+
+Tried on Paper 1.21.11 with Simple Voice Chat 2.6.25 and on 26.4.1 with 2.6.28.
+Purpur is built on Paper and can run it, too, but is not tested. Spigot,
+CraftBukkit and Folia are not supported.
+
+## Installation
+
+1. Put `universaladmin-voicechat-<version>.jar` from
+   [Modrinth](https://modrinth.com/plugin/universaladmin-voicechat) or the
+   [releases](https://github.com/universaladmin-mc/universaladmin-voicechat/releases)
+   next to UniversalAdmin and Simple Voice Chat into `plugins/`.
+2. Restart the server. `/admin modules` lists the extension.
+
+It has to be a restart: Simple Voice Chat only takes in extensions while it
+starts. In a network, install it on every server where players talk. Mutes count
+on all of them at once.
+
+UniversalAdmin 1.6 or newer looks for new versions of the extension along with
+its own.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/mute <player> [duration] [reason]` | Mutes in the chat and the voice chat |
+| `/chatmute <player> [duration] [reason]` | Mutes in the chat only |
+| `/voicemute <player> [duration] [reason]` | Mutes in the voice chat only |
+| `/unmute <player>` | Lifts every kind of mute |
+| `/admin voicegroup`, `/voicegroup` | Joins the staff voice group, or leaves it |
+
+## Permissions
+
+| Permission | Default | Allows |
+|---|---|---|
+| `universaladmin.voicechat.staffgroup` | operators | Joining the staff voice group |
+| `universaladmin.voicechat.manage` | operators | Seeing the voice status on profiles, taking players out of a group |
+
+The mutes use UniversalAdmin's own permissions, `universaladmin.moderation.mute`
+and `.tempmute`.
+
+## Settings
+
+In `/admin` → **Settings** → **voicechat**, or under `voicechat:` in
+UniversalAdmin's `config.yml`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `voicechat.silence-vanished` | `true` | Nobody hears vanished staff, except in the staff voice group |
+| `voicechat.notices` | `true` | Muted and vanished players who talk are told in the action bar |
+| `voicechat.staff-group-name` | `Staff` | The name of the staff voice group |
+
+## Support
+
+- Documentation:
+  [UniversalAdmin Voice Chat](https://universaladmin-mc.github.io/UniversalAdmin/extensions/voicechat/)
+- Bugs and ideas:
+  [issues of UniversalAdmin](https://github.com/universaladmin-mc/UniversalAdmin/issues),
+  the one place for all extensions
 
 ## Building
 
@@ -29,12 +102,13 @@ UniversalAdmin 1.5 or newer, and Simple Voice Chat.
 ```
 
 It compiles against the UniversalAdmin release named in `gradle.properties`
-(from Modrinth's Maven repository); `-PuniversaladminJar=<path>` builds
-against a local UniversalAdmin build instead. The build also checks the jar
-against the oldest and newest supported Paper, UniversalAdmin and Simple Voice
-Chat (`binaryCompatibility`). Releases: bump `version` in
-`build.gradle.kts`, add a `CHANGELOG.md` section, tag `v<version>` - the
-release workflow publishes to GitHub and Modrinth.
+(from Modrinth's Maven repository); `-PuniversaladminJar=<path>` takes a jar you
+built yourself instead. The build also checks the result against the oldest and
+the newest supported version of Paper, UniversalAdmin and Simple Voice Chat.
+
+For a release: raise `version` in `build.gradle.kts`, add a section to the
+[changelog](CHANGELOG.md) and push the tag `v<version>`. The release workflow
+publishes to GitHub and Modrinth.
 
 ## License
 
