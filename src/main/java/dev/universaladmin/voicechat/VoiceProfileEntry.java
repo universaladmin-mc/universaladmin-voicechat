@@ -78,7 +78,7 @@ final class VoiceProfileEntry implements PlayerMenuEntry {
             lore.add(render("voicechat.gui.profile.group", group.getName()));
             lore.add(render("voicechat.gui.profile.click-remove"));
         }
-        return GuiItem.of(Material.NOTE_BLOCK, render("voicechat.gui.profile.title"), lore);
+        return GuiItem.of(Material.JUKEBOX, render("voicechat.gui.profile.title"), lore);
     }
 
     @Override

@@ -4,6 +4,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versions up
 to 1.5.0 were released together with UniversalAdmin from its repository -
 see [its changelog](https://github.com/universaladmin-mc/UniversalAdmin/blob/main/CHANGELOG.md).
 
+## [2.0.1] - 2026-12-30
+
+### Changed
+
+- **Voice Chat** on the profile is a jukebox now. The note block it had is also
+  the button that mutes somebody in the chat, on the same page.
+
 ## [2.0.0] - 2026-12-29
 
 ### Added
