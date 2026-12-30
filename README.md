@@ -73,6 +73,12 @@ its own.
 | `universaladmin.voicechat.staffgroup` | operators | Joining the staff voice group |
 | `universaladmin.voicechat.manage` | operators | Seeing the voice status on profiles, taking players out of a group |
 
+With UniversalAdmin 2.6 or newer the
+[staff ranks](https://universaladmin-mc.github.io/UniversalAdmin/user/team/#in-the-extensions)
+bring them along: helpers join the staff voice group, moderators have both. On
+an updated server that starts once `ranks.rights-version` is `"2.6"`. Before
+that, give them out with your permission plugin.
+
 The mutes use UniversalAdmin's own permissions, `universaladmin.moderation.mute`
 and `.tempmute`.
 
